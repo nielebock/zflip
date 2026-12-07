@@ -135,7 +135,7 @@ function tipoDoNome(nome) {
 }
 
 // fotos: { miniaturas, grandes }, listas de data URIs já baixados do Storage.
-// Miniaturas de todas as fotos vão na página 1; só as grandes (principais) ganham páginas próprias.
+// Página 1 mostra 3 miniaturas; todas as fotos (grandes) ganham páginas próprias, duas por página.
 // docs: [{ nome, estado }], estado = incluido | nao_suportado | falhou (ver anexos.js)
 export function renderProposta(negocio, { miniaturas, grandes }, docs = []) {
   const direta = negocio.resultado_conta_direta;
@@ -158,7 +158,7 @@ export function renderProposta(negocio, { miniaturas, grandes }, docs = []) {
   const gradeFotos = miniaturas.length ? `
     <section class="bloco evitar-quebra">
       <h2>Fotos do imóvel</h2>
-      <div class="fotos${miniaturas.length === 1 ? ' n1' : miniaturas.length > 4 ? ' muitas' : ''}" style="grid-template-columns: repeat(${colunas}, 1fr)">
+      <div class="fotos${miniaturas.length === 1 ? ' n1' : miniaturas.length > 4 ? ' muitas' : miniaturas.length >= 2 ? ' poucas' : ''}" style="grid-template-columns: repeat(${colunas}, 1fr)">
         ${miniaturas.map(src => `<div class="foto"><img src="${src}"></div>`).join('')}
       </div>
     </section>` : '';
@@ -168,7 +168,7 @@ export function renderProposta(negocio, { miniaturas, grandes }, docs = []) {
     const par = grandes.slice(i, i + 2);
     paginasFotos.push(`
     <section class="pagina-fotos">
-      <div class="pagina-topo"><span class="pagina-marca">ZURI</span><span>Fotos principais, ${i + 1}${par.length > 1 ? ' e ' + (i + 2) : ''} de ${grandes.length}</span></div>
+      <div class="pagina-topo"><span class="pagina-marca">ZURI</span><span>Fotos do imóvel, ${i + 1}${par.length > 1 ? ' e ' + (i + 2) : ''} de ${grandes.length}</span></div>
       ${par.map(src => `<div class="foto-grande"><img src="${src}"></div>`).join('')}
     </section>`);
   }
@@ -251,6 +251,7 @@ export function renderProposta(negocio, { miniaturas, grandes }, docs = []) {
   .fotos { display: grid; gap: 8px; }
   .fotos.muitas .foto { aspect-ratio: 16 / 9; }
   .foto { aspect-ratio: 3 / 2; overflow: hidden; background: var(--stone); }
+  .fotos.poucas .foto { aspect-ratio: 2.4 / 1; }
   .fotos.n1 .foto { aspect-ratio: 16 / 9; }
   .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .docs th { text-align: left; font-size: 8pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mineral); font-weight: 600; padding: 0 0 8px; border-bottom: 1.5px solid var(--forest); }
