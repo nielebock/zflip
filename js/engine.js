@@ -1,5 +1,7 @@
 // Motor de cálculo ZFlip — ver spec (Conta 1 Direta / Conta 2 Reversa)
 
+const PRAZO_REFERENCIA_MESES = 4;
+
 function calcularTermosAuxiliares(inputs) {
   const {
     custos_juridicos_pct, escritura_registos_pct, imposto_selo_pct,
@@ -68,10 +70,14 @@ function calcularConta1(inputs, precoCompra, aux) {
 
 // Conta 2 — Reversa
 function calcularPrecoMaximoCompra(inputs, aux) {
-  const { aplicar_imt, roi_alvo_pct } = inputs;
+  const { aplicar_imt, roi_alvo_pct, prazo_meses } = inputs;
   const { k, remFixo, receitaLiquidaVenda } = aux;
 
-  const alvo = receitaLiquidaVenda / (1 + roi_alvo_pct);
+  // O ROI alvo é definido para o prazo de referência (4 meses). Prazos maiores exigem ROI
+  // proporcionalmente maior (linear), o que reduz o preço máximo de compra. Prazos menores
+  // mantêm o ROI alvo informado.
+  const roiEfetivo = roi_alvo_pct * Math.max(prazo_meses, PRAZO_REFERENCIA_MESES) / PRAZO_REFERENCIA_MESES;
+  const alvo = receitaLiquidaVenda / (1 + roiEfetivo);
 
   if (!aplicar_imt) {
     return (alvo - remFixo) / (1 + k);

@@ -42,6 +42,8 @@ Variáveis em uso no Vercel: `SHAREPOINT_TENANT_ID`, `SHAREPOINT_CLIENT_ID`, `SH
 
 - **Morada e link do anúncio (22/11)**: campos opcionais `morada` e `link_anuncio` em `public.negocios`, pedidos na janela do nome. Cabeçalho da proposta sem "Folha de proposta" (Nome, Morada, Código); o link ocupa o lugar do título "Prazos".
 
+- **ROI alvo ajustado pelo prazo (07/12)**: o ROI alvo (15%) vale para 4 meses. Em `js/engine.js`, a conta reversa usa ROI efetivo = ROI alvo × prazo / 4 (linear) quando o prazo passa de 4 meses, reduzindo o preço máximo de compra. Prazos de 4 meses ou menos mantêm o ROI alvo. Só afeta a conta reversa.
+
 ## O que falta
 
 - **Apagar as chaves antigas do Resend** no painel (a chave original, que tinha um caractere inválido colado nela, e a "v2" trocada em seguida), depois de confirmar que a chave mais nova funciona. Ainda não confirmado se foi feito.
