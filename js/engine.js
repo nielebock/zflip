@@ -74,9 +74,9 @@ function calcularPrecoMaximoCompra(inputs, aux) {
   const { k, remFixo, receitaLiquidaVenda } = aux;
 
   // O ROI alvo é definido para o prazo de referência (4 meses). Prazos maiores exigem ROI
-  // proporcionalmente maior (linear), o que reduz o preço máximo de compra. Prazos menores
-  // mantêm o ROI alvo informado.
-  const roiEfetivo = roi_alvo_pct * Math.max(prazo_meses, PRAZO_REFERENCIA_MESES) / PRAZO_REFERENCIA_MESES;
+  // composto: (1 + ROI alvo)^(prazo / 4) - 1, equivalente a repetir o ciclo de referência.
+  // Isso reduz o preço máximo de compra. Prazos menores mantêm o ROI alvo informado.
+  const roiEfetivo = Math.pow(1 + roi_alvo_pct, Math.max(prazo_meses, PRAZO_REFERENCIA_MESES) / PRAZO_REFERENCIA_MESES) - 1;
   const alvo = receitaLiquidaVenda / (1 + roiEfetivo);
 
   if (!aplicar_imt) {
