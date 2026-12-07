@@ -42,7 +42,7 @@ Todos os campos abaixo devem ter os valores default indicados, mas serem editáv
 | Aplicar IMT? | Sim/Não (toggle) | Sim | Ver seção IMT abaixo |
 | Comissão de venda | % | 5% | |
 | IVA sobre comissão | % | 23% | |
-| ROI alvo | % | 15% | |
+| ROI alvo | % (para 4 meses) | 15% | Meta de ROI para o prazo de referência de 4 meses. Prazos maiores exigem ROI composto maior (ver Conta 2) |
 | Prazo do negócio | meses | 4 | Aceita 0 (compra e venda no mesmo mês). Nunca gera erro nem divisão por zero, o prazo só multiplica, nunca divide, nas fórmulas usadas |
 | Modo de remodelação | seletor: % sobre aquisição / valor direto (€) | % sobre aquisição | Usuário escolhe um dos dois modos, nunca os dois ao mesmo tempo |
 | Remodelação | % ou € (conforme modo acima) | 12% | |
@@ -136,7 +136,11 @@ compra_venda_pct = preco_compra / preco_venda
 ### Conta 2 — Reversa (preço máximo de compra para bater o ROI alvo, dado o preço de venda)
 
 ```
-alvo = receita_liquida_venda / (1 + roi_alvo_pct)
+# ROI exigido ajustado pelo prazo (decisão de 07/12/2026): o ROI alvo vale para 4 meses (prazo de referência).
+# Prazos maiores exigem ROI composto, equivalente a repetir o ciclo de referência. Prazos de 4 meses ou menos
+# mantêm o ROI alvo informado.
+roi_efetivo = (1 + roi_alvo_pct) ^ (max(prazo_meses, 4) / 4) − 1
+alvo = receita_liquida_venda / (1 + roi_efetivo)
 
 if aplicar_imt:
     testar cada um dos 7 escalões de IMT (d = taxa, e = parcela a abater):
@@ -147,6 +151,9 @@ if aplicar_imt:
 else:
     preco_maximo_compra = (alvo − REM_FIXO) / (1 + k)
     # sem teste de escalão, fórmula direta, IMT = 0
+
+# exemplo: ROI alvo 15%, prazo 8 meses => roi_efetivo = 1,15^2 − 1 = 32,25%, preço máximo de compra menor
+# o "ROI sobre capital investido" exibido na folha é o ROI real do negócio completo, sem ajuste por prazo
 
 # a partir de preco_maximo_compra, recalcular todos os demais indicadores
 # usando exatamente as mesmas fórmulas da Conta 1, substituindo preco_compra por preco_maximo_compra

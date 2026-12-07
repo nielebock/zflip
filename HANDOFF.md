@@ -149,3 +149,8 @@ select numero, tag, nome, prazo_meses, prazo_cpcv_dias from public.negocios orde
 - Armadilhas já pisadas (herdadas): `window.open` depois de espera assíncrona é bloqueado no iOS; `grid 1fr` sem `minmax(0, 1fr)` estoura a largura no celular; regra `.field input { width: 100% }` vence classes simples; no zsh, `for t in $var` não separa palavras (usar `${=var}`); `vercel env add` aceita um ambiente por chamada; valores Secret não podem ser lidos de volta.
 - Depois de publicar, confirmar que o deploy novo está no ar (`vercel ls --non-interactive`, status "Ready" em Production) antes de dizer que está pronto.
 - Nunca colocar chaves em código do navegador, em arquivos do repositório ou neste documento.
+
+
+## Atualização de 07/12/2026: ROI alvo por prazo
+
+A conta reversa agora usa ROI exigido = (1 + ROI alvo)^(max(prazo, 4) / 4) − 1 (composto). O ROI alvo (15%) vale para 4 meses; prazos maiores exigem ROI maior e reduzem o preço máximo de compra. Ver `zflip_spec_claude_code.md` (Conta 2). Mesma regra aplicada no ZFlip 2.0 (branch `zflip2-neon`).
