@@ -62,6 +62,10 @@ Continuar o ZFlip 2.0 (calculadora de flip imobiliário da Zuri Real Estate, ver
 - Chaves antigas do Resend apagadas, Android testado, app antigo (Supabase, `main`) abandonado (usuário autorizou desligar; pausar projeto Vercel antigo e Supabase fica por conta do usuário, o MCP da Vercel não enxergou projetos).
 - Cabeçalho da proposta: saiu "Folha de proposta"; lado direito agora é Nome, Morada, Código. Novos campos opcionais `morada` e `link_anuncio` (na janela do nome). O link aparece no topo esquerdo do corpo, no lugar do título "Prazos". Exige `ALTER TABLE public.negocios add column morada text check (morada is null or char_length(morada) <= 160), add column link_anuncio text check (link_anuncio is null or char_length(link_anuncio) <= 500);` no Neon antes do deploy.
 
+**Atualizado em 07/12 (ROI por prazo)**
+- Novos cartões no topo da proposta (data de criação, preço de compra informado com m², preço máximo com preço por m², preço de venda com preço por m² e ROI venda / compra informado).
+- Conta reversa: o ROI alvo (15%) vale para 4 meses. ROI exigido = (1 + ROI alvo)^(max(prazo, 4) / 4) − 1 (composto, escolhido em vez do linear por refletir o custo de oportunidade do capital). Exemplo: 8 meses exige 32,25%, o preço máximo de compra cai. Só afeta a conta reversa em `js/engine.js`; o ROI real exibido na coluna "preço informado" não é ajustado. Rótulo do campo: "ROI alvo (% para 4 meses)". Aplicado também no app antigo (branch `main`) a pedido do usuário.
+
 **Pendente de limpeza**
 - Usuário confirmou nesta sessão que já rodou todos os `ALTER TABLE` pedidos (`criado_por`, `area_m2`) e os `DELETE`/`RESTART SEQUENCE` de limpeza de negócios de teste anteriores. Schema do Neon deveria estar em dia com `neon/001_schema.sql` neste momento.
 
