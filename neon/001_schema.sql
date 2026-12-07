@@ -39,7 +39,7 @@ create table if not exists public.negocios (
 
   fotos text[] not null default '{}' check (cardinality(fotos) <= 20),
   miniaturas text[] not null default '{}',
-  fotos_principais text[] not null default '{}' check (cardinality(fotos_principais) <= 4),
+  fotos_principais text[] not null default '{}' check (cardinality(fotos_principais) <= 8),
   documentos text[] not null default '{}',
   pdf_path text,
 

@@ -5,7 +5,7 @@ import { calcularZFlip } from './_lib/motor.js';
 import { construirTag } from './_lib/nome.js';
 
 const MAX_FOTOS = 20;
-const MAX_PRINCIPAIS = 4;
+const MAX_PRINCIPAIS = 8;
 const MAX_DOCUMENTOS = 30;
 const MAX_BYTES = 50 * 1024 * 1024;
 
@@ -52,9 +52,9 @@ function validarArquivos(lista, max, rotulo) {
   return null;
 }
 
-// principais: posições (em `fotos`) das até 4 fotos que entram grandes no relatório, na ordem escolhida.
+// principais: posições (em `fotos`) das até 8 fotos selecionadas para o relatório, na ordem escolhida.
 function validarPrincipais(principais, totalFotos) {
-  if (!Array.isArray(principais) || principais.length > MAX_PRINCIPAIS) return `Escolha no máximo ${MAX_PRINCIPAIS} fotos principais`;
+  if (!Array.isArray(principais) || principais.length > MAX_PRINCIPAIS) return `Escolha no máximo ${MAX_PRINCIPAIS} fotos selecionadas`;
   const vistos = new Set();
   for (const i of principais) {
     if (!Number.isInteger(i) || i < 0 || i >= totalFotos || vistos.has(i)) return 'Fotos principais inválidas';

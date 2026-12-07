@@ -52,12 +52,14 @@ export async function POST(request) {
   if (!negocio) return erro('Negócio não encontrado', 404);
 
   try {
-    // Página 1: 3 miniaturas (as 3 primeiras fotos). Páginas seguintes: todas as fotos, duas por página.
-    // Negócios antigos (sem miniaturas) usam as próprias fotos nas miniaturas.
-    const caminhosFotos = negocio.fotos || [];
-    const caminhosMiniaturas = (negocio.miniaturas || []).length > 0 ? negocio.miniaturas : caminhosFotos;
+    // Fotos selecionadas (até 8, fotos_principais): páginas seguintes, duas por página; as 3 primeiras
+    // também viram miniaturas na página 1. Sem seleção salva, usa as 8 primeiras fotos.
+    const todasFotos = negocio.fotos || [];
+    const selecionadas = (negocio.fotos_principais || []).length > 0 ? negocio.fotos_principais : todasFotos.slice(0, 8);
+    const todasMiniaturas = negocio.miniaturas || [];
+    const miniaturaDe = c => todasMiniaturas[todasFotos.indexOf(c)] || c;
     const baixar = async lista => (await Promise.all(lista.map(baixarComoDataUri))).filter(Boolean);
-    const fotos = { miniaturas: await baixar(caminhosMiniaturas.slice(0, 3)), grandes: await baixar(caminhosFotos) };
+    const fotos = { miniaturas: await baixar(selecionadas.slice(0, 3).map(miniaturaDe)), grandes: await baixar(selecionadas) };
     const arquivos = await Promise.all((negocio.documentos || []).map(async c => ({
       nome: nomeDoCaminho(c),
       bytes: await baixarComoBuffer(c),

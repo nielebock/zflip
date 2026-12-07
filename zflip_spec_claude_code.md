@@ -58,7 +58,7 @@ Campos fora do escopo (não incluir): prazo usado no ritmo de compras, condomín
 
 Além dos campos de cálculo, o formulário deve permitir anexar arquivos ao negócio, antes de gerar a folha de proposta:
 
-- **Fotos do imóvel**: até 20, todas salvas no Supabase. Decisão de 07/12/2026: a folha de proposta mostra 3 miniaturas (as 3 primeiras fotos) na página 1 e, nas páginas seguintes, todas as fotos carregadas, duas por página. Não há mais seleção de fotos principais (substitui a regra anterior de miniaturas de todas e 4 principais grandes)
+- **Fotos do imóvel**: até 20, todas salvas no Supabase. Decisão de 07/12/2026: até 20 fotos podem ser adicionadas e guardadas, mas só até 8, selecionadas pelo usuário, entram na folha de proposta: 3 miniaturas (as 3 primeiras selecionadas) na página 1 e todas as selecionadas, duas por página, nas páginas seguintes (substitui a regra anterior de miniaturas de todas e 4 principais grandes)
 - **Documentos associados**: quantidade livre (caderneta predial, certidão, plantas, avaliação, o que for), sem preview obrigatório na folha de proposta, só listados por nome
 
 Fluxo técnico:
@@ -192,7 +192,7 @@ Estrutura do documento, de cima para baixo:
 | Compra / Venda | | |
 
 3. Indicação visual da margem entre o preço de compra informado e o preço máximo calculado (quanto o negócio está abaixo ou acima do que faria sentido pagar)
-4. Grade de 3 miniaturas das primeiras fotos do imóvel, se existirem (as demais fotos vão em páginas próprias, duas por página)
+4. Grade de 3 miniaturas das primeiras fotos selecionadas, se existirem (todas as selecionadas, no máximo 8, vão em páginas próprias, duas por página)
 5. Lista dos documentos anexados (nome do arquivo, tipo)
 6. Rodapé com data de geração e o identificador do negócio (o `id` salvo no banco), para depois cruzar com o registro completo no Supabase
 

@@ -168,8 +168,8 @@ async function garantirPdf(inputs, definirStatus) {
   ultimoCriadoPor = criadoPor;
   localStorage.setItem('zflip_criado_por', criadoPor);
 
-  // Todas as fotos vão para o banco: reduzidas (1600 px) e com miniatura. O PDF mostra 3 miniaturas
-  // na página 1 e todas as fotos, duas por página.
+  // Todas as fotos vão para o banco: reduzidas (1600 px) e com miniatura. As selecionadas
+  // (até 4) são indicadas por posição e entram grandes no relatório.
   const fotos = [];
   const miniaturas = [];
   for (let i = 0; i < arquivos.fotos.length; i++) {
@@ -179,7 +179,7 @@ async function garantirPdf(inputs, definirStatus) {
     fotos.push(reduzida);
     miniaturas.push(new File([item.miniaturaBlob], reduzida.name, { type: item.miniaturaBlob.type || 'image/jpeg' }));
   }
-  const principais = []; // seleção de principais descontinuada: o PDF usa todas as fotos
+  const principais = arquivos.principais.map(item => arquivos.fotos.indexOf(item));
   const docs = arquivos.documentos;
 
   definirStatus('Salvando o negócio...');

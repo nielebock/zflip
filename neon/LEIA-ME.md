@@ -44,7 +44,7 @@ Variáveis em uso no Vercel: `SHAREPOINT_TENANT_ID`, `SHAREPOINT_CLIENT_ID`, `SH
 
 - **ROI alvo ajustado pelo prazo (07/12)**: o ROI alvo (15%) vale para 4 meses. Em `js/engine.js`, a conta reversa usa ROI efetivo = (1 + ROI alvo)^(prazo / 4) - 1 (composto) quando o prazo passa de 4 meses, reduzindo o preço máximo de compra. Prazos de 4 meses ou menos mantêm o ROI alvo. Só afeta a conta reversa.
 
-- **Fotos no PDF (07/12)**: página 1 com 3 miniaturas (as 3 primeiras fotos), e páginas seguintes com todas as fotos carregadas, duas por página. A seleção de fotos principais saiu da tela; `api/negocio.js` e a coluna `fotos_principais` continuam existindo, mas o app envia lista vazia. O PDF lê `fotos` (1600 px) para as páginas grandes.
+- **Fotos no PDF (07/12)**: até 20 fotos adicionadas e guardadas, mas só até 8 selecionadas pelo usuário (`fotos_principais`, na ordem em que toca) entram no PDF: 3 miniaturas na página 1 (as 3 primeiras selecionadas) e todas as selecionadas, duas por página. Exige no Neon: `ALTER TABLE public.negocios DROP CONSTRAINT negocios_fotos_principais_check, ADD CONSTRAINT negocios_fotos_principais_check CHECK (cardinality(fotos_principais) <= 8);`
 
 ## O que falta
 
