@@ -16,6 +16,7 @@ const LINHAS = [
   { key: 'lucro_liquido', label: 'Lucro líquido', tipo: 'euro', destaque: true },
   { key: 'receita_liquida_venda', label: 'Receita líquida da venda', tipo: 'euro' },
   { key: 'roi', label: 'ROI sobre capital investido', tipo: 'pct', destaque: true },
+  { calc: (c, area, n) => n.prazo_meses, label: 'Prazo do negócio', tipo: 'prazo', semConta: true },
   { key: 'compra_venda_pct', label: 'Compra / Venda', tipo: 'pct' },
 ];
 
@@ -33,10 +34,13 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function valor(conta, linha, aplicarImt, area) {
-  if (!conta) return 'Não informado';
+function fmtPrazo(m) { return `${m} ${m === 1 ? 'mês' : 'meses'}`; }
+
+function valor(conta, linha, aplicarImt, area, negocio) {
+  if (!conta && !linha.semConta) return 'Não informado';
   if (linha.isento && !aplicarImt) return 'Isento';
-  const v = linha.calc ? linha.calc(conta, area) : conta[linha.key];
+  const v = linha.calc ? linha.calc(conta, area, negocio) : conta[linha.key];
+  if (linha.tipo === 'prazo') return fmtPrazo(v);
   return linha.tipo === 'pct' ? fmtPct(v) : fmtEuro(v);
 }
 
@@ -73,7 +77,9 @@ function linkAnuncio(negocio) {
 }
 
 // Cartões do topo: data de criação, preço de compra informado, preço máximo de compra e preço de venda.
-// Linhas por m² só aparecem com a área informada. ROI bruto = (venda - compra informado) / compra informado.
+// Linhas por m² só aparecem com a área informada.
+// ROI equivalente de 4 meses = (1 + ROI real do preço informado)^(4 / prazo) - 1, mesma base composta do motor
+// (prazos de 4 meses ou menos não são ajustados).
 function blocoPrazos(negocio) {
   const dataCriacao = new Date(negocio.criado_em);
   const area = Number(negocio.area_m2) || 0;
@@ -83,7 +89,8 @@ function blocoPrazos(negocio) {
   const fmtArea = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
 
   const compraInformada = direta ? direta.preco_compra : null;
-  const roiBruto = compraInformada ? fmtPct((negocio.preco_venda - compraInformada) / compraInformada) : null;
+  const prazoEfetivo = Math.max(negocio.prazo_meses, 4);
+  const roiEq4 = direta ? fmtPct(Math.pow(1 + direta.roi, 4 / prazoEfetivo) - 1) : null;
 
   const itens = [
     { rotulo: 'Data de criação', linhas: [fmtData(dataCriacao)] },
@@ -103,7 +110,7 @@ function blocoPrazos(negocio) {
       linhas: [
         fmtEuro(negocio.preco_venda),
         porM2(negocio.preco_venda),
-        roiBruto ? `ROI venda / compra informado: ${roiBruto}` : null,
+        roiEq4 ? `ROI equivalente a 4 meses: ${roiEq4}` : null,
       ],
     },
   ];
@@ -142,8 +149,8 @@ export function renderProposta(negocio, { miniaturas, grandes }, docs = []) {
   const linhas = LINHAS.filter(l => !l.precisaArea || area).map(l => `
       <tr class="${l.destaque ? 'destaque' : ''}">
         <td>${l.label}</td>
-        <td>${valor(reversa, l, aplicarImt, area)}</td>
-        <td>${valor(direta, l, aplicarImt, area)}</td>
+        <td>${valor(reversa, l, aplicarImt, area, negocio)}</td>
+        <td>${valor(direta, l, aplicarImt, area, negocio)}</td>
       </tr>`).join('');
 
   // Colunas conforme a quantidade, para 20 miniaturas não ocuparem a página inteira.
